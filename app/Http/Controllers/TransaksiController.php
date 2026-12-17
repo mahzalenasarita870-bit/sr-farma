@@ -28,35 +28,95 @@ class TransaksiController extends Controller
     public function simpanPenjualan(Request $request)
     {
         $request->validate([
-            'kode_obat' => 'required|string',
-            'jumlah_jual' => 'required|integer|min:1',
+            'items' => 'nullable|array|min:1',
+            'items.*.kode_obat' => 'required_with:items|string',
+            'items.*.jumlah_jual' => 'required_with:items|integer|min:1',
+            'kode_obat' => 'nullable|string',
+            'jumlah_jual' => 'nullable|integer|min:1',
             'id_pasien' => 'nullable|string',
             'metode_bayar' => 'required|string',
             'uang_diterima' => 'nullable|numeric|min:0',
         ]);
 
+        $rawItems = $request->input('items');
+        if (!is_array($rawItems) || count($rawItems) === 0) {
+            if ($request->filled('kode_obat') && (int) $request->input('jumlah_jual', 0) >= 1) {
+                $rawItems = [[
+                    'kode_obat' => (string) $request->input('kode_obat'),
+                    'jumlah_jual' => (int) $request->input('jumlah_jual'),
+                ]];
+            } else {
+                return back()->withInput()->with('error', 'Pilih minimal satu obat sebelum menyimpan transaksi.');
+            }
+        }
+
+        $mergedMap = [];
+        foreach ($rawItems as $row) {
+            if (!is_array($row)) continue;
+            $kode = trim((string) ($row['kode_obat'] ?? ''));
+            $qty = (int) ($row['jumlah_jual'] ?? 0);
+            if ($kode === '' || $qty < 1) continue;
+            $mergedMap[$kode] = ($mergedMap[$kode] ?? 0) + $qty;
+        }
+
+        if (count($mergedMap) === 0) {
+            return back()->withInput()->with('error', 'Item penjualan tidak valid.');
+        }
+
         $db = ApotekDataStore::get();
         $user = session('apotek_user');
 
         $db['obat'] = $db['obat'] ?? [];
-        $idxObat = collect($db['obat'])->search(fn($o) => (string) ($o['kode_obat'] ?? '') === (string) $request->kode_obat);
-        if ($idxObat === false) {
-            return back()->withInput()->with('error', 'Obat tidak ditemukan.');
+        $obatIndexByKode = [];
+        foreach ($db['obat'] as $i => $o) {
+            $k = (string) ($o['kode_obat'] ?? '');
+            if ($k !== '') {
+                $obatIndexByKode[$k] = $i;
+            }
         }
 
-        $med = $db['obat'][$idxObat];
-        $qty = (int) $request->jumlah_jual;
-        if ($qty > (int) ($med['stok_tersedia'] ?? 0)) {
-            return back()->withInput()->with('error', 'Jumlah melebihi stok tersedia (BR-01).');
+        $lineItems = [];
+        $totalBayar = 0;
+
+        foreach ($mergedMap as $kode => $qty) {
+            if (!isset($obatIndexByKode[$kode])) {
+                return back()->withInput()->with('error', 'Obat dengan kode ' . $kode . ' tidak ditemukan.');
+            }
+            $idxObat = $obatIndexByKode[$kode];
+            $med = $db['obat'][$idxObat];
+            $stokTersedia = (int) ($med['stok_tersedia'] ?? 0);
+
+            if ($qty > $stokTersedia) {
+                return back()->withInput()->with(
+                    'error',
+                    'Jumlah ' . ($med['nama_obat'] ?? $kode) . ' (' . $qty . ') melebihi stok tersedia (' . $stokTersedia . ').'
+                );
+            }
+
+            $hargaSatuan = (int) ($med['harga_jual'] ?? 0);
+            $subtotal = $qty * $hargaSatuan;
+            $totalBayar += $subtotal;
+
+            $dosisSuffix = !empty($med['dosis']) ? ' ' . $med['dosis'] : '';
+            $lineItems[] = [
+                'idx_obat' => $idxObat,
+                'kode_obat' => $kode,
+                'nama_obat' => ($med['nama_obat'] ?? $kode) . $dosisSuffix,
+                'jumlah_jual' => $qty,
+                'harga_jual_satuan' => $hargaSatuan,
+                'subtotal' => $subtotal,
+            ];
         }
 
-        $totalBayar = $qty * (int) ($med['harga_jual'] ?? 0);
         $uangMasuk = $request->filled('uang_diterima') ? (int) $request->uang_diterima : $totalBayar;
         if ($uangMasuk < $totalBayar) {
             return back()->withInput()->with('error', 'Uang diterima kurang dari total pembayaran.');
         }
 
-        $db['obat'][$idxObat]['stok_tersedia'] = (int) ($db['obat'][$idxObat]['stok_tersedia'] ?? 0) - $qty;
+        foreach ($lineItems as $item) {
+            $idxObat = $item['idx_obat'];
+            $db['obat'][$idxObat]['stok_tersedia'] = (int) ($db['obat'][$idxObat]['stok_tersedia'] ?? 0) - $item['jumlah_jual'];
+        }
 
         $db['penjualanHeader'] = $db['penjualanHeader'] ?? [];
         $db['detailPenjualan'] = $db['detailPenjualan'] ?? [];
@@ -78,26 +138,30 @@ class TransaksiController extends Controller
         ];
         $db['penjualanHeader'][] = $hdr;
 
-        $db['detailPenjualan'][] = [
-            'id_detail_jual' => count($db['detailPenjualan']) + 1,
-            'id_penjualan' => $idBaru,
-            'kode_obat' => $med['kode_obat'],
-            'jumlah_jual' => $qty,
-            'harga_jual_satuan' => (int) ($med['harga_jual'] ?? 0),
-            'subtotal' => $totalBayar,
-        ];
+        $strukItems = [];
+        foreach ($lineItems as $item) {
+            $db['detailPenjualan'][] = [
+                'id_detail_jual' => count($db['detailPenjualan']) + 1,
+                'id_penjualan' => $idBaru,
+                'kode_obat' => $item['kode_obat'],
+                'jumlah_jual' => $item['jumlah_jual'],
+                'harga_jual_satuan' => $item['harga_jual_satuan'],
+                'subtotal' => $item['subtotal'],
+            ];
+
+            $strukItems[] = [
+                'nama_obat' => $item['nama_obat'],
+                'jumlah_jual' => $item['jumlah_jual'],
+                'harga_jual_satuan' => $item['harga_jual_satuan'],
+                'subtotal' => $item['subtotal'],
+            ];
+        }
 
         ApotekDataStore::save($db);
 
-        $dosisSuffix = !empty($med['dosis']) ? ' ' . $med['dosis'] : '';
         session(['struk_terakhir' => array_merge($hdr, [
             'nama_pasien' => $pat['nama_pasien'] ?? 'Pembeli Umum',
-            'items' => [[
-                'nama_obat' => ($med['nama_obat'] ?? '') . $dosisSuffix,
-                'jumlah_jual' => $qty,
-                'harga_jual_satuan' => (int) ($med['harga_jual'] ?? 0),
-                'subtotal' => $totalBayar,
-            ]],
+            'items' => $strukItems,
         ])]);
 
         return redirect()->route('transaksi.index')->with('success', 'Transaksi penjualan tersimpan.');

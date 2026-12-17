@@ -8,6 +8,8 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
     gap: 20px;
     align-items: start;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .kasir-card {
@@ -17,6 +19,8 @@
     padding: 22px 24px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .kasir-card-head {
@@ -85,6 +89,7 @@
     padding: 14px 16px;
     text-align: left;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    min-width: 0;
   }
 
   .kasir-card-item:not(.is-empty):hover {
@@ -119,6 +124,7 @@
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
+    white-space: nowrap;
   }
 
   #form-penjualan-kasir .kasir-field {
@@ -193,6 +199,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   .kasir-step-btn {
@@ -301,6 +308,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 18px;
   }
@@ -328,6 +336,7 @@
     font-weight: 700;
     padding: 4px 11px;
     border-radius: 999px;
+    white-space: nowrap;
   }
 
   .nota-dashed-sheet {
@@ -386,10 +395,12 @@
   .nota-meta-key {
     min-width: 96px;
     color: #334155;
+    flex-shrink: 0;
   }
 
   .nota-meta-val {
     color: #1E293B;
+    overflow-wrap: anywhere;
   }
 
   .nota-items-block {
@@ -402,10 +413,20 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
-    padding: 1.5px 0;
+    gap: 12px;
+    padding: 2px 0;
     font-size: 12px;
     color: #0F172A;
+  }
+
+  .nota-line-item > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .nota-line-item > span:last-child {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .nota-summary-block {
@@ -440,6 +461,7 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 18px;
   }
@@ -454,6 +476,7 @@
     .nota-modal-card {
       margin: 18px auto 0;
       padding: 18px;
+      border-radius: 16px;
     }
     .nota-dashed-sheet {
       padding: 16px;
@@ -461,12 +484,25 @@
   }
 
   @media (max-width: 640px) {
+    .kasir-card {
+      padding: 16px 14px;
+      border-radius: 16px;
+    }
+    .kasir-card-head {
+      flex-wrap: wrap;
+    }
     .kasir-pick-grid,
     .kasir-two-col {
       grid-template-columns: 1fr;
     }
     .kasir-search-box {
       width: 100%;
+    }
+    .kasir-cart-row {
+      flex-wrap: wrap;
+    }
+    .nota-actions-bar .btn {
+      flex: 1 1 auto;
     }
   }
 </style>
@@ -676,7 +712,7 @@
         </div>
 
         <div class="nota-items-block">
-          @foreach($struk['items'] as $it)
+          @foreach($struk['items'] ?? [] as $it)
             <div class="nota-line-item">
               <span>{{ $it['nama_obat'] }} ({{ $it['jumlah_jual'] }} x {{ number_format($it['harga_jual_satuan'], 0, ',', '.') }})</span>
               <span>{{ number_format($it['subtotal'], 0, ',', '.') }}</span>
