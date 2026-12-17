@@ -27,6 +27,8 @@ Route::middleware('apotek.auth')->group(function () {
     Route::get('/obat/create', [ObatController::class, 'create'])->name('obat.create');
     Route::post('/obat', [ObatController::class, 'store'])->name('obat.store');
     Route::put('/obat/{kodeObat}', [ObatController::class, 'update'])->name('obat.update');
+    Route::get('/obat/{kodeObat}/hapus', [ObatController::class, 'delete'])->name('obat.delete');
+    Route::delete('/obat/{kodeObat}', [ObatController::class, 'destroy'])->name('obat.destroy');
 
     // Data Pasien
     Route::get('/pasien', [PasienController::class, 'index'])->name('pasien.index');

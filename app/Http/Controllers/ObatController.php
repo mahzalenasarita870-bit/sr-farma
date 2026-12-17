@@ -114,4 +114,35 @@ class ObatController extends Controller
         ApotekDataStore::save($db);
         return redirect()->route('obat.index')->with('success', 'Data obat diperbarui.');
     }
+
+    public function delete(string $kodeObat)
+    {
+        $db = ApotekDataStore::get();
+        $user = session('apotek_user');
+        $isOwner = ($user['peran'] ?? '') === 'Pemilik / Apoteker';
+
+        $obat = collect($db['obat'] ?? [])->firstWhere('kode_obat', $kodeObat);
+        if (!$obat) {
+            return redirect()->route('obat.index')->with('error', 'Obat tidak ditemukan.');
+        }
+
+        return view('obat.delete', compact('db', 'user', 'isOwner', 'obat'));
+    }
+
+    public function destroy(string $kodeObat)
+    {
+        $db = ApotekDataStore::get();
+        $db['obat'] = $db['obat'] ?? [];
+
+        $idx = collect($db['obat'])->search(fn($o) => (string) ($o['kode_obat'] ?? '') === (string) $kodeObat);
+        if ($idx === false) {
+            return redirect()->route('obat.index')->with('error', 'Obat tidak ditemukan.');
+        }
+
+        $namaObat = $db['obat'][$idx]['nama_obat'] ?? $kodeObat;
+        array_splice($db['obat'], $idx, 1);
+
+        ApotekDataStore::save($db);
+        return redirect()->route('obat.index')->with('success', 'Data obat "' . $namaObat . '" berhasil dihapus.');
+    }
 }

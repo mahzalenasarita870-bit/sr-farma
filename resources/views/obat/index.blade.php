@@ -9,6 +9,9 @@
     border-radius: 20px;
     padding: 22px 24px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .obat-toolbar {
@@ -28,6 +31,7 @@
     font-size: 16px;
     font-weight: 800;
     color: #0F172A;
+    line-height: 1.35;
   }
 
   .obat-toolbar-right {
@@ -87,12 +91,17 @@
   }
 
   .obat-tbl-wrap {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .obat-table {
     width: 100%;
+    min-width: 780px;
     border-collapse: collapse;
     font-size: 13px;
   }
@@ -131,6 +140,13 @@
     margin-top: 2px;
   }
 
+  .obat-aksi-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
   .obat-btn-ubah {
     padding: 5px 12px;
     border-radius: 8px;
@@ -146,6 +162,26 @@
   .obat-btn-ubah:hover {
     border-color: #108962;
     color: #108962;
+  }
+
+  .obat-btn-hapus {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid #FECDD3;
+    background: #FFF1F2;
+    color: #BE123C;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+  }
+
+  .obat-btn-hapus:hover {
+    background: #FFE4E6;
+    border-color: #FDA4AF;
+    color: #9F1239;
   }
 
   /* Modal Ubah Obat */
@@ -236,8 +272,10 @@
 
   @media (max-width: 640px) {
     .obat-card {
-      padding: 18px;
+      padding: 16px 14px;
+      border-radius: 16px;
     }
+    .obat-toolbar-right,
     .obat-search-box,
     .obat-select {
       width: 100%;
@@ -272,7 +310,9 @@
         . ($bulanIndo[(int) $nowWib->format('n')] ?? $nowWib->format('M'))
         . ' '
         . $nowWib->format('Y')
-        . ' • 08.00–23.00 WIB';
+        . ' • '
+        . $nowWib->format('H.i')
+        . ' WIB';
 
     $filterStatus = strtoupper((string) ($filter ?? request('filter', 'ALL')));
     $querySearch = strtolower(trim((string) ($q ?? request('q', ''))));
@@ -286,6 +326,16 @@
     </div>
     <div class="clock-tag">&#128338; {{ $labelHariTanggal }}</div>
   </div>
+
+  @if(session('success'))
+    <div class="ok-box" style="margin-bottom:14px;">{{ session('success') }}</div>
+  @endif
+  @if(session('error'))
+    <div class="err-box" style="margin-bottom:14px;">{{ session('error') }}</div>
+  @endif
+  @if($errors->any())
+    <div class="err-box" style="margin-bottom:14px;">{{ $errors->first() }}</div>
+  @endif
 
   <div class="obat-card">
     <div class="obat-toolbar">
@@ -324,7 +374,7 @@
           </tr>
         </thead>
         <tbody id="obat-tbody">
-          @foreach($obatRows as $m)
+          @forelse($obatRows as $m)
             @php
               $kode = $m['kode_obat'] ?? '';
               $nama = $m['nama_obat'] ?? '';
@@ -363,21 +413,33 @@
                 <span class="pill {{ $st['cls'] }}">{!! $st['icon'] !!} {{ $st['label'] }}</span>
               </td>
               <td class="nowrap-cell">
-                <button type="button" class="obat-btn-ubah"
-                  data-kode="{{ $kode }}"
-                  data-nama="{{ $nama }}"
-                  data-dosis="{{ $dosis }}"
-                  data-satuan="{{ $satuan }}"
-                  data-kategori="{{ $kategori }}"
-                  data-harga-beli="{{ $hargaBeli }}"
-                  data-harga-jual="{{ $hargaJual }}"
-                  data-stok="{{ $stok }}"
-                  data-min="{{ $min }}">
-                  Ubah
-                </button>
+                <div class="obat-aksi-group">
+                  <button type="button" class="obat-btn-ubah"
+                    data-kode="{{ $kode }}"
+                    data-nama="{{ $nama }}"
+                    data-dosis="{{ $dosis }}"
+                    data-satuan="{{ $satuan }}"
+                    data-kategori="{{ $kategori }}"
+                    data-harga-beli="{{ $hargaBeli }}"
+                    data-harga-jual="{{ $hargaJual }}"
+                    data-stok="{{ $stok }}"
+                    data-min="{{ $min }}">
+                    Ubah
+                  </button>
+
+                  <a href="{{ route('obat.delete', $kode) }}" class="obat-btn-hapus">
+                    Hapus
+                  </a>
+                </div>
               </td>
             </tr>
-          @endforeach
+          @empty
+            <tr>
+              <td colspan="9" style="text-align:center; color:#94A3B8; padding:22px 12px;">
+                Belum ada data obat aktif.
+              </td>
+            </tr>
+          @endforelse
         </tbody>
       </table>
     </div>
