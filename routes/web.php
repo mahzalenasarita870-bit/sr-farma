@@ -35,6 +35,8 @@ Route::middleware('apotek.auth')->group(function () {
     Route::get('/pasien/create', [PasienController::class, 'create'])->name('pasien.create');
     Route::post('/pasien', [PasienController::class, 'store'])->name('pasien.store');
     Route::put('/pasien/{idPasien}', [PasienController::class, 'update'])->name('pasien.update');
+    Route::get('/pasien/{idPasien}/hapus', [PasienController::class, 'delete'])->name('pasien.delete');
+    Route::delete('/pasien/{idPasien}', [PasienController::class, 'destroy'])->name('pasien.destroy');
 
     // Panduan
     Route::get('/panduan', fn() => view('panduan.index'))->name('panduan.index');

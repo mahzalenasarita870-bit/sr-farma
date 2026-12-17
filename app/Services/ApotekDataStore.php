@@ -6,6 +6,11 @@ use Carbon\Carbon;
 
 class ApotekDataStore
 {
+    public static function storageFilePath(): string
+    {
+        return storage_path('app/apotek_db.json');
+    }
+
     public static function formatCadanganTerakhir(?Carbon $waktu = null, string $suffix = '(Otomatis)'): string
     {
         $hariIndo = [
@@ -42,11 +47,24 @@ class ApotekDataStore
             return [];
         }
 
-        // Hapus UTF-8 BOM jika ada
         $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw) ?? $raw;
         $decoded = json_decode($raw, true);
 
         return is_array($decoded) ? $decoded : [];
+    }
+
+    private static function writeStoreFile(array $normalized): void
+    {
+        $path = self::storageFilePath();
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+
+        $json = json_encode($normalized, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($json !== false) {
+            @file_put_contents($path, $json, LOCK_EX);
+        }
     }
 
     public static function normalizeStore(array $data): array
@@ -97,27 +115,31 @@ class ApotekDataStore
 
     public static function get(): array
     {
-        if (!session()->has('apotek_db')) {
-            $seed = self::loadSeed();
-            session(['apotek_db' => $seed]);
-            session()->save();
-            return $seed;
+        $fileData = self::readJsonFile(self::storageFilePath());
+        if (!empty($fileData)) {
+            $normalized = self::normalizeStore($fileData);
+            session(['apotek_db' => $normalized]);
+            return $normalized;
         }
 
-        $db = session('apotek_db');
-        if (!is_array($db)) {
-            $seed = self::loadSeed();
-            session(['apotek_db' => $seed]);
-            session()->save();
-            return $seed;
+        if (session()->has('apotek_db') && is_array(session('apotek_db'))) {
+            $normalized = self::normalizeStore(session('apotek_db'));
+            self::writeStoreFile($normalized);
+            return $normalized;
         }
 
-        return self::normalizeStore($db);
+        $seed = self::loadSeed();
+        self::writeStoreFile($seed);
+        session(['apotek_db' => $seed]);
+        session()->save();
+
+        return $seed;
     }
 
     public static function save(array $db): void
     {
         $normalized = self::normalizeStore($db);
+        self::writeStoreFile($normalized);
         session(['apotek_db' => $normalized]);
         session()->save();
     }
@@ -125,8 +147,10 @@ class ApotekDataStore
     public static function reset(): array
     {
         $seed = self::loadSeed();
+        self::writeStoreFile($seed);
         session(['apotek_db' => $seed]);
         session()->save();
+
         return $seed;
     }
 

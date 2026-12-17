@@ -100,6 +100,39 @@ class PasienController extends Controller
         return redirect()->route('pasien.index')->with('success', 'Data pasien diperbarui.');
     }
 
+    public function delete(string $idPasien)
+    {
+        $db = ApotekDataStore::get();
+        $user = session('apotek_user');
+        $isOwner = ($user['peran'] ?? '') === 'Pemilik / Apoteker';
+
+        $pasien = collect($db['pasien'] ?? [])->firstWhere('id_pasien', $idPasien);
+        if (!$pasien) {
+            return redirect()->route('pasien.index')->with('error', 'Data pasien tidak ditemukan.');
+        }
+
+        return view('pasien.delete', compact('db', 'user', 'isOwner', 'pasien'));
+    }
+
+    public function destroy(string $idPasien)
+    {
+        $db = ApotekDataStore::get();
+        $db['pasien'] = $db['pasien'] ?? [];
+
+        $idx = collect($db['pasien'])->search(fn($p) => (string) ($p['id_pasien'] ?? '') === (string) $idPasien);
+        if ($idx === false) {
+            return redirect()->route('pasien.index')->with('error', 'Data pasien tidak ditemukan.');
+        }
+
+        $namaPasien = $db['pasien'][$idx]['nama_pasien'] ?? $idPasien;
+        array_splice($db['pasien'], $idx, 1);
+        $db['pasien'] = array_values($db['pasien']);
+
+        ApotekDataStore::save($db);
+
+        return redirect()->route('pasien.index')->with('success', 'Data pasien "' . $namaPasien . '" berhasil dihapus.');
+    }
+
     private function generateNextId(array $pasienList): string
     {
         $maxNum = collect($pasienList)->map(function ($item) {
