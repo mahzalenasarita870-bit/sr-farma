@@ -440,6 +440,12 @@
               </td>
             </tr>
           @endforelse
+
+          <tr id="obat-not-found" style="display:none;">
+            <td colspan="9" style="text-align:center; color:#64748B; padding:24px 12px;" id="obat-not-found-text">
+              Barang tidak ditemukan.
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -522,6 +528,8 @@
   const filterSelect = document.getElementById('obat-filter-status');
   const searchInput = document.getElementById('obat-q');
   const rows = Array.from(document.querySelectorAll('#obat-tbody .obat-data-row'));
+  const notFoundRow = document.getElementById('obat-not-found');
+  const notFoundText = document.getElementById('obat-not-found-text');
 
   const modal = document.getElementById('obat-modal');
   const formObat = document.getElementById('form-ubah-obat');
@@ -530,15 +538,32 @@
 
   function applyFilters() {
     const selectedStatus = (filterSelect?.value || 'ALL').toUpperCase();
-    const q = (searchInput?.value || '').trim().toLowerCase();
+    const rawQ = (searchInput?.value || '').trim();
+    const q = rawQ.toLowerCase();
+    let visibleCount = 0;
 
     rows.forEach((row) => {
       const rowStatus = (row.getAttribute('data-status') || '').toUpperCase();
       const hay = row.getAttribute('data-search') || '';
       const matchStatus = selectedStatus === 'ALL' || rowStatus === selectedStatus;
       const matchQuery = !q || hay.includes(q);
-      row.style.display = matchStatus && matchQuery ? '' : 'none';
+      const isMatch = matchStatus && matchQuery;
+      row.style.display = isMatch ? '' : 'none';
+      if (isMatch) visibleCount += 1;
     });
+
+    if (notFoundRow && rows.length > 0) {
+      if (visibleCount === 0) {
+        if (notFoundText) {
+          notFoundText.textContent = rawQ
+            ? 'Barang tidak ditemukan untuk pencarian "' + rawQ + '".'
+            : 'Barang tidak ditemukan untuk filter status yang dipilih.';
+        }
+        notFoundRow.style.display = '';
+      } else {
+        notFoundRow.style.display = 'none';
+      }
+    }
   }
 
   document.querySelectorAll('.obat-btn-ubah').forEach((btn) => {
@@ -553,7 +578,7 @@
       document.getElementById('obat_satuan').value = btn.getAttribute('data-satuan') || '';
       document.getElementById('obat_kategori').value = btn.getAttribute('data-kategori') || '';
       document.getElementById('obat_harga_beli').value = btn.getAttribute('data-harga-beli') || '0';
-      document.getElementById('obat_harga_jual').value = btn.getAttribute('data-harga-jual') || '0';
+      document.getElementById('obat_harga_jual').value = btn.getAttribute('data-harga_jual') || '0';
       document.getElementById('obat_stok').value = btn.getAttribute('data-stok') || '0';
       document.getElementById('obat_min').value = btn.getAttribute('data-min') || '0';
 

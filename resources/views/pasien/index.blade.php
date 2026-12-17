@@ -9,6 +9,9 @@
     border-radius: 20px;
     padding: 22px 24px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .pasien-toolbar {
@@ -28,6 +31,7 @@
     font-size: 16px;
     font-weight: 800;
     color: #0F172A;
+    line-height: 1.35;
   }
 
   .pasien-toolbar-right {
@@ -73,13 +77,17 @@
   }
 
   .pasien-tbl-wrap {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
   .pasien-table {
     width: 100%;
+    min-width: 720px;
     border-collapse: collapse;
     font-size: 13px;
   }
@@ -111,8 +119,16 @@
     border-bottom: none;
   }
 
+  .pasien-aksi-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
   .pasien-btn-ubah {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: 5px 12px;
     border-radius: 8px;
     border: 1px solid #E2E8F0;
@@ -130,6 +146,26 @@
     color: #108962;
   }
 
+  .pasien-btn-hapus {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid #FECDD3;
+    background: #FFF1F2;
+    color: #BE123C;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+  }
+
+  .pasien-btn-hapus:hover {
+    background: #FFE4E6;
+    border-color: #FDA4AF;
+    color: #9F1239;
+  }
+
   .pasien-empty-row td {
     text-align: center;
     padding: 36px 16px;
@@ -139,8 +175,10 @@
 
   @media (max-width: 640px) {
     .pasien-card {
-      padding: 18px;
+      padding: 16px 14px;
+      border-radius: 16px;
     }
+    .pasien-toolbar-right,
     .pasien-search-box {
       width: 100%;
     }
@@ -195,6 +233,9 @@
         ✓ {{ session('success') }}
       </div>
     @endif
+    @if(session('error'))
+      <div class="err-box" style="margin-bottom:14px;">{{ session('error') }}</div>
+    @endif
     @if($errors->any())
       <div class="err-box" style="margin-bottom:14px;">{{ $errors->first() }}</div>
     @endif
@@ -245,17 +286,23 @@
               <td class="col-alamat">{{ $alamatPasien }}</td>
               <td class="col-catatan">{{ $catatanDisplay }}</td>
               <td class="nowrap-cell">
-                <button
-                  type="button"
-                  class="pasien-btn-ubah btn-ubah-pasien"
-                  data-action="{{ $updateUrl }}"
-                  data-id="{{ $idPasien }}"
-                  data-nama="{{ $namaPasien }}"
-                  data-telepon="{{ $noTelepon }}"
-                  data-alamat="{{ $alamatPasien }}"
-                  data-catatan="{{ $catatanRaw }}">
-                  Ubah
-                </button>
+                <div class="pasien-aksi-group">
+                  <button
+                    type="button"
+                    class="pasien-btn-ubah btn-ubah-pasien"
+                    data-action="{{ $updateUrl }}"
+                    data-id="{{ $idPasien }}"
+                    data-nama="{{ $namaPasien }}"
+                    data-telepon="{{ $noTelepon }}"
+                    data-alamat="{{ $alamatPasien }}"
+                    data-catatan="{{ $catatanRaw }}">
+                    Ubah
+                  </button>
+
+                  <a href="{{ route('pasien.delete', ['idPasien' => $idPasien]) }}" class="pasien-btn-hapus">
+                    Hapus
+                  </a>
+                </div>
               </td>
             </tr>
           @endforeach
