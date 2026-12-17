@@ -8,6 +8,8 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 20px;
     align-items: start;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .masuk-card {
@@ -17,6 +19,8 @@
     padding: 22px 24px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .masuk-card-head {
@@ -31,12 +35,19 @@
     font-size: 16px;
     font-weight: 800;
     color: #0F172A;
+    line-height: 1.35;
   }
 
   .masuk-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 16px;
+    min-width: 0;
+  }
+
+  .masuk-form-grid > div {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .masuk-form-full {
@@ -55,7 +66,9 @@
   .masuk-select {
     display: block;
     width: 100%;
-    height: 38px;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
     padding: 8px 12px;
     border-radius: 10px;
     border: 1px solid #CBD5E1;
@@ -76,19 +89,26 @@
   .masuk-submit-btn {
     width: 100%;
     margin-top: 18px;
-    height: 42px;
+    min-height: 42px;
+    padding: 10px 14px;
     border-radius: 10px;
     font-size: 13px;
     font-weight: 700;
+    line-height: 1.35;
   }
 
   .masuk-tbl-wrap {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .masuk-table {
     width: 100%;
+    min-width: 460px;
     border-collapse: collapse;
     font-size: 12.5px;
   }
@@ -108,10 +128,11 @@
   .masuk-table th:last-child,
   .masuk-table td:last-child {
     text-align: right;
+    white-space: nowrap;
   }
 
   .masuk-table td {
-    padding: 13px 8px;
+    padding: 12px 8px;
     border-bottom: 1px solid #F1F5F9;
     vertical-align: middle;
     color: #0F172A;
@@ -126,6 +147,7 @@
     font-size: 11px;
     color: #64748B;
     margin-top: 2px;
+    word-break: break-word;
   }
 
   .masuk-qty-pill {
@@ -142,15 +164,29 @@
   @media (max-width: 960px) {
     .masuk-grid {
       grid-template-columns: 1fr;
+      gap: 16px;
     }
   }
 
   @media (max-width: 640px) {
     .masuk-card {
-      padding: 18px;
+      padding: 16px 14px;
+      border-radius: 16px;
+    }
+    .masuk-card-title {
+      font-size: 15px;
     }
     .masuk-form-grid {
       grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .masuk-table {
+      min-width: 430px;
+      font-size: 12px;
+    }
+    .masuk-table th,
+    .masuk-table td {
+      padding: 10px 6px;
     }
   }
 </style>

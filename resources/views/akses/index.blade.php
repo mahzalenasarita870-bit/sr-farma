@@ -8,6 +8,8 @@
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.92fr);
     gap: 20px;
     align-items: start;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .akses-card {
@@ -17,12 +19,15 @@
     padding: 22px 24px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .akses-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 18px;
   }
@@ -35,6 +40,7 @@
     font-size: 15.5px;
     font-weight: 800;
     color: #0F172A;
+    line-height: 1.35;
   }
 
   .akses-role-badge {
@@ -58,12 +64,17 @@
   }
 
   .akses-tbl-wrap {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .akses-table {
     width: 100%;
+    min-width: 440px;
     border-collapse: collapse;
     font-size: 12.5px;
   }
@@ -83,6 +94,7 @@
     border-bottom: 1px solid #F1F5F9;
     vertical-align: middle;
     color: #0F172A;
+    white-space: nowrap;
   }
 
   .akses-table tr:last-child td {
@@ -111,6 +123,7 @@
     font-size: 12.5px;
     color: #334155;
     margin-bottom: 16px;
+    overflow-wrap: anywhere;
   }
 
   .akses-btn-row {
@@ -123,9 +136,10 @@
   .akses-btn-primary {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
-    height: 38px;
-    padding: 0 16px;
+    min-height: 38px;
+    padding: 8px 16px;
     border-radius: 10px;
     border: none;
     background: #108962;
@@ -145,9 +159,10 @@
   .akses-btn-outline {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
-    height: 38px;
-    padding: 0 15px;
+    min-height: 38px;
+    padding: 8px 15px;
     border-radius: 10px;
     border: 1px solid #CBD5E1;
     background: #FFFFFF;
@@ -180,25 +195,78 @@
   @media (max-width: 960px) {
     .akses-split {
       grid-template-columns: 1fr;
+      gap: 16px;
     }
   }
 
   @media (max-width: 640px) {
     .akses-card {
-      padding: 18px;
+      padding: 16px 14px;
+      border-radius: 16px;
+    }
+    .akses-btn-row > *,
+    .akses-btn-row > form > button {
+      width: 100%;
+    }
+    .akses-table {
+      min-width: 420px;
+      font-size: 12px;
+    }
+    .akses-table th,
+    .akses-table td {
+      padding: 10px 6px;
     }
   }
 </style>
 @endpush
 
 @section('content')
+  @php
+    $hariIndo = [
+        'Sunday' => 'Minggu',
+        'Monday' => 'Senin',
+        'Tuesday' => 'Selasa',
+        'Wednesday' => 'Rabu',
+        'Thursday' => 'Kamis',
+        'Friday' => 'Jumat',
+        'Saturday' => 'Sabtu',
+    ];
+    $bulanIndo = [
+        1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    ];
+    $nowWib = \Carbon\Carbon::now('Asia/Jakarta');
+    $labelHariTanggal = ($hariIndo[$nowWib->format('l')] ?? $nowWib->format('l'))
+        . ', '
+        . $nowWib->format('j')
+        . ' '
+        . ($bulanIndo[(int) $nowWib->format('n')] ?? $nowWib->format('M'))
+        . ' '
+        . $nowWib->format('Y')
+        . ' • '
+        . $nowWib->format('H.i')
+        . ' WIB';
+  @endphp
+
   <div class="page-head">
     <div>
       <h1>Hak Akses Pengguna &amp; Pencadangan</h1>
       <p>Atur kewenangan staf serta unduh salinan basis data apotek (BR-08 &amp; NFR-07).</p>
     </div>
-    <div class="clock-tag">&#128338; Senin, 14 Des 2026 &bull; 08.00–23.00 WIB</div>
+    <div class="clock-tag">&#128338; {{ $labelHariTanggal }}</div>
   </div>
+
+  @if(session('success'))
+    <div class="note-box" style="background:var(--brand-soft); border-color:var(--brand-main); color:var(--brand-dark); margin-bottom:14px;">
+      ✓ {{ session('success') }}
+    </div>
+  @endif
+  @if(session('error'))
+    <div class="err-box" style="margin-bottom:14px;">{{ session('error') }}</div>
+  @endif
+  @if($errors->any())
+    <div class="err-box" style="margin-bottom:14px;">{{ $errors->first() }}</div>
+  @endif
 
   <div class="akses-split">
     <!-- Kartu Kiri: Manajemen Kewenangan Pengguna -->
@@ -219,14 +287,20 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($db['pengguna'] as $u)
+            @forelse($db['pengguna'] ?? [] as $u)
               <tr>
-                <td><strong>{{ $u['nama_lengkap'] }}</strong></td>
-                <td><span class="akses-username">{{ $u['username'] }}</span></td>
-                <td>{{ $u['peran'] }}</td>
-                <td><span class="akses-status-badge">{{ $u['status_aktif'] }}</span></td>
+                <td><strong>{{ $u['nama_lengkap'] ?? '-' }}</strong></td>
+                <td><span class="akses-username">{{ $u['username'] ?? '-' }}</span></td>
+                <td>{{ $u['peran'] ?? '-' }}</td>
+                <td><span class="akses-status-badge">{{ $u['status_aktif'] ?? '-' }}</span></td>
               </tr>
-            @endforeach
+            @empty
+              <tr>
+                <td colspan="4" style="text-align:center; color:#94A3B8; padding:20px 8px;">
+                  Belum ada data pengguna.
+                </td>
+              </tr>
+            @endforelse
           </tbody>
         </table>
       </div>
@@ -241,7 +315,7 @@
       </p>
 
       <div class="akses-last-backup">
-        Cadangan Terakhir: <strong>{{ $db['cadanganTerakhir'] }}</strong>
+        Cadangan Terakhir: <strong>{{ $db['cadanganTerakhir'] ?? 'Belum ada cadangan' }}</strong>
       </div>
 
       <div class="akses-btn-row">
@@ -262,7 +336,7 @@
 
       <div class="akses-sub-actions">
         <span id="restore-file-name">Pilih berkas <code>.json</code> untuk memulihkan data.</span>
-        <form method="POST" action="{{ route('akses.reset') }}" style="margin:0;">
+        <form method="POST" action="{{ route('akses.reset') }}" id="form-reset-data" style="margin:0;">
           @csrf
           <button type="submit" class="btn btn-ghost btn-sm">Reset Data Awal</button>
         </form>
@@ -278,6 +352,7 @@
   const fileInput = document.getElementById('backup_file');
   const formRestore = document.getElementById('form-restore-backup');
   const fileLabel = document.getElementById('restore-file-name');
+  const formReset = document.getElementById('form-reset-data');
 
   btnRestore?.addEventListener('click', () => {
     fileInput?.click();
@@ -290,6 +365,12 @@
       fileLabel.textContent = 'Memulihkan dari berkas: ' + fname + '...';
     }
     formRestore?.submit();
+  });
+
+  formReset?.addEventListener('submit', (e) => {
+    if (!window.confirm('Yakin ingin mengembalikan seluruh data ke kondisi awal?')) {
+      e.preventDefault();
+    }
   });
 })();
 </script>

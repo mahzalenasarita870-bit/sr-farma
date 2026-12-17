@@ -6,7 +6,7 @@ use Carbon\Carbon;
 
 class ApotekDataStore
 {
-    public static function formatCadanganTerakhir(?Carbon $waktu = null): string
+    public static function formatCadanganTerakhir(?Carbon $waktu = null, string $suffix = '(Otomatis)'): string
     {
         $hariIndo = [
             'Sunday' => 'Minggu',
@@ -26,22 +26,63 @@ class ApotekDataStore
         $hari = $hariIndo[$now->format('l')] ?? $now->format('l');
         $bulan = $bulanIndo[(int) $now->format('n')] ?? $now->format('M');
 
-        return $hari . ', ' . $now->format('j') . ' ' . $bulan . ' ' . $now->format('Y') . ' • ' . $now->format('H:i') . ' WIB (Otomatis)';
+        $tail = trim($suffix) !== '' ? ' ' . trim($suffix) : '';
+
+        return $hari . ', ' . $now->format('j') . ' ' . $bulan . ' ' . $now->format('Y') . ' • ' . $now->format('H.i') . ' WIB' . $tail;
     }
 
-    public static function loadSeed(): array
+    private static function readJsonFile(string $path): array
     {
-        $base = base_path('data');
-        $obat = json_decode(file_get_contents($base . '/obat.json'), true) ?: [];
-        $pasien = json_decode(file_get_contents($base . '/pasien.json'), true) ?: [];
-        $distributor = json_decode(file_get_contents($base . '/distributor.json'), true) ?: [];
-        $trx = json_decode(file_get_contents($base . '/transaksi.json'), true) ?: [];
+        if (!is_file($path)) {
+            return [];
+        }
 
+        $raw = file_get_contents($path);
+        if ($raw === false || trim($raw) === '') {
+            return [];
+        }
+
+        // Hapus UTF-8 BOM jika ada
+        $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw) ?? $raw;
+        $decoded = json_decode($raw, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    public static function normalizeStore(array $data): array
+    {
         $cadanganDefault = self::formatCadanganTerakhir(
             Carbon::now('Asia/Jakarta')->setTime(9, 0)
         );
 
         return [
+            'obat' => is_array($data['obat'] ?? null) ? $data['obat'] : [],
+            'pasien' => is_array($data['pasien'] ?? null) ? $data['pasien'] : [],
+            'distributor' => is_array($data['distributor'] ?? null) ? $data['distributor'] : [],
+            'pengguna' => is_array($data['pengguna'] ?? null) ? $data['pengguna'] : [],
+            'obatMasukHeader' => is_array($data['obatMasukHeader'] ?? null) ? $data['obatMasukHeader'] : [],
+            'detailObatMasuk' => is_array($data['detailObatMasuk'] ?? null) ? $data['detailObatMasuk'] : [],
+            'penjualanHeader' => is_array($data['penjualanHeader'] ?? null) ? $data['penjualanHeader'] : [],
+            'detailPenjualan' => is_array($data['detailPenjualan'] ?? null) ? $data['detailPenjualan'] : [],
+            'cadanganTerakhir' => (!empty($data['cadanganTerakhir']) && is_string($data['cadanganTerakhir']))
+                ? $data['cadanganTerakhir']
+                : $cadanganDefault,
+        ];
+    }
+
+    public static function loadSeed(): array
+    {
+        $base = base_path('data');
+        $obat = self::readJsonFile($base . '/obat.json');
+        $pasien = self::readJsonFile($base . '/pasien.json');
+        $distributor = self::readJsonFile($base . '/distributor.json');
+        $trx = self::readJsonFile($base . '/transaksi.json');
+
+        $cadanganDefault = self::formatCadanganTerakhir(
+            Carbon::now('Asia/Jakarta')->setTime(9, 0)
+        );
+
+        return self::normalizeStore([
             'obat' => $obat,
             'pasien' => $pasien,
             'distributor' => $distributor,
@@ -51,27 +92,33 @@ class ApotekDataStore
             'penjualanHeader' => $trx['penjualanHeader'] ?? [],
             'detailPenjualan' => $trx['detailPenjualan'] ?? [],
             'cadanganTerakhir' => $trx['cadanganTerakhir'] ?? $cadanganDefault,
-        ];
+        ]);
     }
 
     public static function get(): array
     {
         if (!session()->has('apotek_db')) {
-            session(['apotek_db' => self::loadSeed()]);
+            $seed = self::loadSeed();
+            session(['apotek_db' => $seed]);
+            session()->save();
+            return $seed;
         }
 
         $db = session('apotek_db');
         if (!is_array($db)) {
-            $db = self::loadSeed();
-            session(['apotek_db' => $db]);
+            $seed = self::loadSeed();
+            session(['apotek_db' => $seed]);
+            session()->save();
+            return $seed;
         }
 
-        return $db;
+        return self::normalizeStore($db);
     }
 
     public static function save(array $db): void
     {
-        session(['apotek_db' => $db]);
+        $normalized = self::normalizeStore($db);
+        session(['apotek_db' => $normalized]);
         session()->save();
     }
 

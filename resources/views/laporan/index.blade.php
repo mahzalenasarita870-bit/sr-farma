@@ -11,6 +11,8 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     margin-bottom: 18px;
     box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .lap-top-head {
@@ -30,6 +32,7 @@
     font-size: 16px;
     font-weight: 800;
     color: #0F172A;
+    line-height: 1.35;
   }
 
   .lap-top-sub {
@@ -50,6 +53,7 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
+    min-width: 0;
   }
 
   .lap-kpi-card {
@@ -58,6 +62,8 @@
     border-radius: 16px;
     padding: 16px 18px;
     box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .lap-kpi-card.is-primary {
@@ -83,6 +89,7 @@
     line-height: 1.2;
     color: #0F172A;
     margin-bottom: 8px;
+    overflow-wrap: anywhere;
   }
 
   .lap-kpi-card.is-primary .lap-kpi-num {
@@ -103,6 +110,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     align-items: start;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .lap-panel-card {
@@ -112,6 +121,8 @@
     padding: 20px 22px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .lap-panel-title {
@@ -122,12 +133,17 @@
   }
 
   .lap-tbl-wrap {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .lap-table {
     width: 100%;
+    min-width: 440px;
     border-collapse: collapse;
     font-size: 12.5px;
   }
@@ -182,7 +198,25 @@
     }
     .lap-top-card,
     .lap-panel-card {
-      padding: 18px;
+      padding: 16px 14px;
+      border-radius: 16px;
+    }
+    .lap-kpi-num {
+      font-size: 20px;
+    }
+    .lap-actions {
+      width: 100%;
+    }
+    .lap-actions .btn {
+      flex: 1 1 auto;
+    }
+    .lap-table {
+      min-width: 420px;
+      font-size: 12px;
+    }
+    .lap-table th,
+    .lap-table td {
+      padding: 10px 6px;
     }
   }
 
@@ -209,19 +243,47 @@
 @endpush
 
 @section('content')
+  @php
+    $hariIndo = [
+        'Sunday' => 'Minggu',
+        'Monday' => 'Senin',
+        'Tuesday' => 'Selasa',
+        'Wednesday' => 'Rabu',
+        'Thursday' => 'Kamis',
+        'Friday' => 'Jumat',
+        'Saturday' => 'Sabtu',
+    ];
+    $bulanIndo = [
+        1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    ];
+    $nowWib = \Carbon\Carbon::now('Asia/Jakarta');
+    $labelHariTanggal = ($hariIndo[$nowWib->format('l')] ?? $nowWib->format('l'))
+        . ', '
+        . $nowWib->format('j')
+        . ' '
+        . ($bulanIndo[(int) $nowWib->format('n')] ?? $nowWib->format('M'))
+        . ' '
+        . $nowWib->format('Y')
+        . ' • '
+        . $nowWib->format('H.i')
+        . ' WIB';
+    $periodeLabel = ($bulanIndo[(int) $nowWib->format('n')] ?? $nowWib->format('M')) . ' ' . $nowWib->format('Y');
+  @endphp
+
   <div class="page-head">
     <div>
       <h1>Laporan Penjualan &amp; Posisi Stok</h1>
       <p>Laporan otomatis dari data transaksi tanpa rekapitulasi buku manual.</p>
     </div>
-    <div class="clock-tag">&#128338; Senin, 14 Des 2026 &bull; 08.00–23.00 WIB</div>
+    <div class="clock-tag">&#128338; {{ $labelHariTanggal }}</div>
   </div>
 
   <div id="area-cetak-laporan">
     <div class="lap-top-card">
       <div class="lap-top-head">
         <div>
-          <h2 class="lap-top-title"><span>&#128202;</span> Rekapitulasi Otomatis Periode Desember 2026</h2>
+          <h2 class="lap-top-title"><span>&#128202;</span> Rekapitulasi Otomatis Periode {{ $periodeLabel }}</h2>
           <span class="lap-top-sub">Hak akses khusus Pemilik / Apoteker (FR-07 &amp; FR-08).</span>
         </div>
         <div class="lap-actions">
@@ -271,14 +333,20 @@
               </tr>
             </thead>
             <tbody>
-              @foreach(array_reverse($riwayatJual) as $s)
+              @forelse(array_reverse($riwayatJual) as $s)
                 <tr>
                   <td><strong>{{ $s['no_nota'] }}</strong></td>
                   <td class="lap-sub">{{ $s['tanggal_transaksi'] }}</td>
                   <td>{{ $s['nama_pasien'] }}</td>
                   <td><strong>Rp {{ number_format($s['total_bayar'], 0, ',', '.') }}</strong></td>
                 </tr>
-              @endforeach
+              @empty
+                <tr>
+                  <td colspan="4" style="text-align:center; color:#94A3B8; padding:20px 8px;">
+                    Belum ada data penjualan.
+                  </td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
@@ -297,7 +365,7 @@
               </tr>
             </thead>
             <tbody>
-              @foreach($db['obat'] as $m)
+              @forelse($db['obat'] as $m)
                 @php $st = \App\Services\ApotekDataStore::statusStok($m); @endphp
                 <tr>
                   <td><strong>{{ $m['nama_obat'] }}</strong></td>
@@ -305,7 +373,13 @@
                   <td class="lap-sub">{{ $m['stok_minimum'] }} {{ $m['satuan'] }}</td>
                   <td><span class="pill {{ $st['cls'] }}">{{ $st['icon'] }} {{ $st['label'] }}</span></td>
                 </tr>
-              @endforeach
+              @empty
+                <tr>
+                  <td colspan="4" style="text-align:center; color:#94A3B8; padding:20px 8px;">
+                    Belum ada data obat.
+                  </td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>

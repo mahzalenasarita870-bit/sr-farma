@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ApotekDataStore;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class LaporanController extends Controller
@@ -26,12 +27,31 @@ class LaporanController extends Controller
 
     public function backup()
     {
+        $bulanIndo = [
+            1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+            'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+        ];
+        $nowWib = Carbon::now('Asia/Jakarta');
+        $tglLabel = $nowWib->format('j') . ' '
+            . ($bulanIndo[(int) $nowWib->format('n')] ?? $nowWib->format('M')) . ' '
+            . $nowWib->format('Y') . ' • '
+            . $nowWib->format('H.i') . ' WIB';
+
         $db = ApotekDataStore::get();
-        $db['cadanganTerakhir'] = '17 Des 2026 • Manual Backup (Laravel)';
+        $db['cadanganTerakhir'] = $tglLabel . ' • Manual Backup';
         ApotekDataStore::save($db);
 
-        return response()->streamDownload(function () use ($db) {
-            echo json_encode($db, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        }, 'backup-apotek-sr-farma-2026.json', ['Content-Type' => 'application/json']);
+        $json = json_encode($db, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        $filename = 'backup-apotek-sr-farma-' . $nowWib->format('Y-m-d') . '.json';
+
+        if (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        return response($json, 200, [
+            'Content-Type' => 'application/json; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
     }
 }
