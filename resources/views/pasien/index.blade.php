@@ -137,34 +137,12 @@
     font-size: 13px;
   }
 
-  .edit-pasien-panel {
-    margin-top: 18px;
-    padding: 18px;
-    border: 1px solid #CBD5E1;
-    border-radius: 14px;
-    background: #F8FAFC;
-  }
-
-  .edit-pasien-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 12px;
-  }
-
-  .edit-pasien-full {
-    grid-column: 1 / -1;
-  }
-
   @media (max-width: 640px) {
     .pasien-card {
       padding: 18px;
     }
     .pasien-search-box {
       width: 100%;
-    }
-    .edit-pasien-grid {
-      grid-template-columns: 1fr;
     }
   }
 </style>
@@ -288,40 +266,43 @@
         </tbody>
       </table>
     </div>
+  </div>
 
-    <div class="edit-pasien-panel hidden" id="edit-pasien-panel">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h3 style="font-size:15px; font-weight:700;" id="edit-pasien-judul">Ubah Data Pasien</h3>
-        <button type="button" class="btn btn-ghost btn-sm" id="batal-ubah-pasien">Tutup</button>
+  <div class="overlay hidden" id="modal-ubah-pasien">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h3 id="edit-pasien-judul">Ubah Data Pasien</h3>
+        <button type="button" class="icon-close" id="close-ubah-pasien" aria-label="Tutup">&times;</button>
       </div>
 
       <form method="POST" id="form-ubah-pasien" action="">
         @csrf
         @method('PUT')
 
-        <div class="edit-pasien-grid">
-          <div class="field" style="margin-bottom:0;">
+        <div class="dialog-body">
+          <div class="field">
             <label for="edit-nama-pasien">Nama Lengkap</label>
             <input type="text" id="edit-nama-pasien" name="nama_pasien" required />
           </div>
 
-          <div class="field" style="margin-bottom:0;">
+          <div class="field">
             <label for="edit-no-telepon">No. Telepon</label>
             <input type="text" id="edit-no-telepon" name="no_telepon" required />
           </div>
 
-          <div class="field edit-pasien-full" style="margin-bottom:0;">
+          <div class="field">
             <label for="edit-alamat-pasien">Alamat</label>
             <input type="text" id="edit-alamat-pasien" name="alamat" required />
           </div>
 
-          <div class="field edit-pasien-full" style="margin-bottom:0;">
+          <div class="field" style="margin-bottom:0;">
             <label for="edit-catatan-pasien">Catatan Pelayanan / Alergi</label>
-            <textarea id="edit-catatan-pasien" name="catatan" rows="2"></textarea>
+            <textarea id="edit-catatan-pasien" name="catatan" rows="3"></textarea>
           </div>
         </div>
 
-        <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost btn-sm" id="batal-ubah-pasien">Batal</button>
           <button type="submit" class="btn btn-solid btn-sm">Simpan Perubahan</button>
         </div>
       </form>
@@ -336,13 +317,14 @@
   const tbody = document.getElementById('pasien-tbody');
   const emptyRow = document.getElementById('pasien-empty-row');
 
-  const panel = document.getElementById('edit-pasien-panel');
+  const modal = document.getElementById('modal-ubah-pasien');
   const form = document.getElementById('form-ubah-pasien');
   const judul = document.getElementById('edit-pasien-judul');
   const inputNama = document.getElementById('edit-nama-pasien');
   const inputTelepon = document.getElementById('edit-no-telepon');
   const inputAlamat = document.getElementById('edit-alamat-pasien');
   const inputCatatan = document.getElementById('edit-catatan-pasien');
+  const btnClose = document.getElementById('close-ubah-pasien');
   const btnBatal = document.getElementById('batal-ubah-pasien');
 
   function applySearch() {
@@ -360,6 +342,10 @@
     if (emptyRow) {
       emptyRow.style.display = visible === 0 ? '' : 'none';
     }
+  }
+
+  function closeModal() {
+    modal?.classList.add('hidden');
   }
 
   searchInput?.addEventListener('input', applySearch);
@@ -381,15 +367,14 @@
       if (inputAlamat) inputAlamat.value = alamat;
       if (inputCatatan) inputCatatan.value = catatan;
 
-      if (panel) {
-        panel.classList.remove('hidden');
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      modal?.classList.remove('hidden');
     });
   });
 
-  btnBatal?.addEventListener('click', function () {
-    panel?.classList.add('hidden');
+  btnClose?.addEventListener('click', closeModal);
+  btnBatal?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', function (e) {
+    if (e.target === modal) closeModal();
   });
 })();
 </script>
