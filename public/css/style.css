@@ -466,10 +466,29 @@ td {
 
 @media (max-width: 640px) {
   .grid-4, .pick-grid { grid-template-columns: 1fr; }
-  .card { padding: 14px 12px; }
+  .card { padding: 14px 12px; overflow-x: clip; }
   .page-head h1 { font-size: 19px; }
-  table { min-width: 540px; font-size: 12px; }
-  th, td { padding: 8px 7px; }
+
+  .tbl-wrap,
+  .pasien-tbl-wrap,
+  .card > table,
+  .card > div > table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 560px;
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 8px 7px;
+  }
 }
 
 @media print {
