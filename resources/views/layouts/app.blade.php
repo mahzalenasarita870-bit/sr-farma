@@ -134,6 +134,71 @@
     .btn-keluar-srf:hover {
       background: rgba(255, 255, 255, 0.15);
     }
+
+    .mobile-bar {
+      display: none;
+    }
+
+    .side-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--brand-dark);
+        color: #ffffff;
+        padding: 10px 14px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 9px;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .side {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 272px;
+        max-width: 85vw;
+        height: 100vh;
+        z-index: 90;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 12px 0 30px rgba(15, 23, 42, 0.25);
+      }
+
+      body.side-open .side {
+        transform: translateX(0);
+      }
+
+      .side-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 80;
+      }
+
+      body.side-open .side-backdrop {
+        display: block;
+      }
+    }
   </style>
   @stack('styles')
 </head>
@@ -144,35 +209,12 @@
     $isOwner = ($user['peran'] ?? '') === 'Pemilik / Apoteker';
     $menipisCount = collect($db['obat'] ?? [])->where('status_aktif', 'Aktif')->filter(fn($m) => ($m['stok_tersedia'] ?? 0) <= ($m['stok_minimum'] ?? 0))->count();
     $inisial = collect(explode(' ', $user['nama_lengkap'] ?? 'SR'))->take(2)->map(fn($x) => mb_substr($x, 0, 1))->implode('');
-
-    $hariIndo = [
-        'Sunday' => 'Minggu',
-        'Monday' => 'Senin',
-        'Tuesday' => 'Selasa',
-        'Wednesday' => 'Rabu',
-        'Thursday' => 'Kamis',
-        'Friday' => 'Jumat',
-        'Saturday' => 'Sabtu',
-    ];
-    $bulanIndo = [
-        1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
-    ];
-    $nowWib = \Carbon\Carbon::now('Asia/Jakarta');
-    $labelHariTanggal = ($hariIndo[$nowWib->format('l')] ?? $nowWib->format('l'))
-        . ', '
-        . $nowWib->format('j')
-        . ' '
-        . ($bulanIndo[(int) $nowWib->format('n')] ?? $nowWib->format('M'))
-        . ' '
-        . $nowWib->format('Y')
-        . ' • '
-        . $nowWib->format('H.i')
-        . ' WIB';
   @endphp
 
+  <div class="side-backdrop" id="sideBackdrop"></div>
+
   <div class="shell">
-    <aside class="side">
+    <aside class="side" id="appSidebar">
       <div>
         <div class="side-head">
           <div class="side-brand-box">+</div>
@@ -263,6 +305,14 @@
     </aside>
 
     <main class="content">
+      <div class="mobile-bar">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi">
+          <span>&#9776;</span>
+          <span>Menu</span>
+        </button>
+        <div style="font-size:13px; font-weight:800;">APOTEK SR FARMA</div>
+      </div>
+
       @if(session('success'))
         <div class="note-box" style="background:var(--brand-soft); border-color:var(--brand-main); color:var(--brand-dark); margin-bottom:16px;">
           ✓ {{ session('success') }}
@@ -277,6 +327,25 @@
 
   <script>
     (function () {
+      const btn = document.getElementById('mobileMenuBtn');
+      const backdrop = document.getElementById('sideBackdrop');
+
+      function setMenuOpen(open) {
+        document.body.classList.toggle('side-open', Boolean(open));
+      }
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          setMenuOpen(!document.body.classList.contains('side-open'));
+        });
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener('click', function () {
+          setMenuOpen(false);
+        });
+      }
+
       const hariIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       const bulanIndo = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
