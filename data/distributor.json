@@ -1,0 +1,14 @@
+[
+  {
+    "id_distributor": "DST-01",
+    "nama_distributor": "PT Kimia Farma Trading & Distribution",
+    "no_telepon": "08116701122",
+    "alamat": "Lhokseumawe / Banda Aceh"
+  },
+  {
+    "id_distributor": "DST-02",
+    "nama_distributor": "PT Enseval Putera Megatrading",
+    "no_telepon": "08126903344",
+    "alamat": "Medan / Lhokseumawe"
+  }
+]

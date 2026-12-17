@@ -1,0 +1,23 @@
+[
+  {
+    "id_pasien": "PSN-001",
+    "nama_pasien": "Ibu Siti Aminah",
+    "no_telepon": "081264011122",
+    "alamat": "Desa Paloh Igeuh, Dewantara",
+    "catatan_riwayat": "Riwayat maag kronis (konsumsi Antasida)"
+  },
+  {
+    "id_pasien": "PSN-002",
+    "nama_pasien": "Bpk. Hendra Saputra",
+    "no_telepon": "085277889900",
+    "alamat": "Krueng Geukueh, Dewantara",
+    "catatan_riwayat": "Tidak ada alergi obat tercatat"
+  },
+  {
+    "id_pasien": "PSN-003",
+    "nama_pasien": "Sdri. Rahmawati",
+    "no_telepon": "082361234567",
+    "alamat": "Tambon Baroh, Dewantara",
+    "catatan_riwayat": "Alergi golongan sulfonamida"
+  }
+]

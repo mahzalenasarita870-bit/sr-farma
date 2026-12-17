@@ -1,0 +1,98 @@
+[
+  {
+    "kode_obat": "OBT-001",
+    "nama_obat": "Paracetamol",
+    "kategori": "Analgesik / Antipiretik",
+    "dosis": "500 mg",
+    "satuan": "Strip",
+    "harga_beli": 3500,
+    "harga_jual": 5000,
+    "stok_tersedia": 42,
+    "stok_minimum": 15,
+    "status_aktif": "Aktif"
+  },
+  {
+    "kode_obat": "OBT-002",
+    "nama_obat": "Amoxicillin",
+    "kategori": "Antibiotik",
+    "dosis": "500 mg",
+    "satuan": "Strip",
+    "harga_beli": 6500,
+    "harga_jual": 9000,
+    "stok_tersedia": 8,
+    "stok_minimum": 10,
+    "status_aktif": "Aktif"
+  },
+  {
+    "kode_obat": "OBT-003",
+    "nama_obat": "Antasida Doen",
+    "kategori": "Lambung & Pencernaan",
+    "dosis": "200 mg",
+    "satuan": "Strip",
+    "harga_beli": 3000,
+    "harga_jual": 4500,
+    "stok_tersedia": 26,
+    "stok_minimum": 10,
+    "status_aktif": "Aktif"
+  },
+  {
+    "kode_obat": "OBT-004",
+    "nama_obat": "Cetirizine HCl",
+    "kategori": "Alergi / Pernapasan",
+    "dosis": "10 mg",
+    "satuan": "Strip",
+    "harga_beli": 4000,
+    "harga_jual": 6500,
+    "stok_tersedia": 6,
+    "stok_minimum": 8,
+    "status_aktif": "Aktif"
+  },
+  {
+    "kode_obat": "OBT-005",
+    "nama_obat": "Vitamin C IPI",
+    "kategori": "Vitamin & Suplemen",
+    "dosis": "50 mg",
+    "satuan": "Botol",
+    "harga_beli": 6000,
+    "harga_jual": 8500,
+    "stok_tersedia": 19,
+    "stok_minimum": 10,
+    "status_aktif": "Aktif"
+  },
+  {
+    "kode_obat": "OBT-006",
+    "nama_obat": "OBH Combi Batuk",
+    "kategori": "Alergi / Pernapasan",
+    "dosis": "100 ml",
+    "satuan": "Botol",
+    "harga_beli": 14500,
+    "harga_jual": 18500,
+    "stok_tersedia": 5,
+    "stok_minimum": 6,
+    "status_aktif": "Aktif"
+  },
+  {
+    "kode_obat": "OBT-007",
+    "nama_obat": "Betadine Solution",
+    "kategori": "Obat Luar / Antiseptik",
+    "dosis": "30 ml",
+    "satuan": "Botol",
+    "harga_beli": 19000,
+    "harga_jual": 24000,
+    "stok_tersedia": 12,
+    "stok_minimum": 5,
+    "status_aktif": "Aktif"
+  },
+  {
+    "kode_obat": "OBT-008",
+    "nama_obat": "Oralit Phapros",
+    "kategori": "Lambung & Pencernaan",
+    "dosis": "200 ml",
+    "satuan": "Sachet",
+    "harga_beli": 1200,
+    "harga_jual": 2000,
+    "stok_tersedia": 0,
+    "stok_minimum": 10,
+    "status_aktif": "Aktif"
+  }
+]

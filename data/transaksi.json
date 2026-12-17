@@ -1,0 +1,107 @@
+{
+  "pengguna": [
+    {
+      "id_pengguna": 1,
+      "nama_lengkap": "Apt. Suci Dian Utami, S.Farm",
+      "username": "apoteker.suci",
+      "password_hash": "apoteker123",
+      "peran": "Pemilik / Apoteker",
+      "status_aktif": "Aktif"
+    },
+    {
+      "id_pengguna": 2,
+      "nama_lengkap": "Staf Pegawai Apotek",
+      "username": "pegawai.sr",
+      "password_hash": "pegawai123",
+      "peran": "Pegawai Apotek",
+      "status_aktif": "Aktif"
+    }
+  ],
+  "obatMasukHeader": [
+    {
+      "id_masuk": 1,
+      "id_distributor": "DST-01",
+      "id_pengguna": 1,
+      "no_faktur": "FKT-KF-8821",
+      "tanggal_masuk": "2026-12-13",
+      "total_nilai_beli": 105000
+    },
+    {
+      "id_masuk": 2,
+      "id_distributor": "DST-02",
+      "id_pengguna": 1,
+      "no_faktur": "FKT-ENS-4012",
+      "tanggal_masuk": "2026-12-12",
+      "total_nilai_beli": 90000
+    }
+  ],
+  "detailObatMasuk": [
+    {
+      "id_detail_masuk": 1,
+      "id_masuk": 1,
+      "kode_obat": "OBT-001",
+      "jumlah_masuk": 30,
+      "harga_beli_satuan": 3500,
+      "subtotal": 105000
+    },
+    {
+      "id_detail_masuk": 2,
+      "id_masuk": 2,
+      "kode_obat": "OBT-005",
+      "jumlah_masuk": 15,
+      "harga_beli_satuan": 6000,
+      "subtotal": 90000
+    }
+  ],
+  "penjualanHeader": [
+    {
+      "id_penjualan": 1,
+      "id_pengguna": 2,
+      "id_pasien": null,
+      "no_nota": "SR-20261214-001",
+      "tanggal_transaksi": "2026-12-14 09:15",
+      "total_bayar": 18500,
+      "uang_diterima": 20000,
+      "kembalian": 1500,
+      "metode_bayar": "Tunai (Cash)"
+    },
+    {
+      "id_penjualan": 2,
+      "id_pengguna": 2,
+      "id_pasien": "PSN-001",
+      "no_nota": "SR-20261214-002",
+      "tanggal_transaksi": "2026-12-14 10:05",
+      "total_bayar": 9000,
+      "uang_diterima": 10000,
+      "kembalian": 1000,
+      "metode_bayar": "Tunai (Cash)"
+    }
+  ],
+  "detailPenjualan": [
+    {
+      "id_detail_jual": 1,
+      "id_penjualan": 1,
+      "kode_obat": "OBT-001",
+      "jumlah_jual": 2,
+      "harga_jual_satuan": 5000,
+      "subtotal": 10000
+    },
+    {
+      "id_detail_jual": 2,
+      "id_penjualan": 1,
+      "kode_obat": "OBT-005",
+      "jumlah_jual": 1,
+      "harga_jual_satuan": 8500,
+      "subtotal": 8500
+    },
+    {
+      "id_detail_jual": 3,
+      "id_penjualan": 2,
+      "kode_obat": "OBT-002",
+      "jumlah_jual": 1,
+      "harga_jual_satuan": 9000,
+      "subtotal": 9000
+    }
+  ],
+  "cadanganTerakhir": "Senin, 14 Des 2026 • 09:00 WIB (Otomatis)"
+}
