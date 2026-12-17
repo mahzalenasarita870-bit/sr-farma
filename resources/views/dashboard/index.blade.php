@@ -13,6 +13,8 @@
     border-radius: 16px;
     padding: 14px 18px;
     margin-bottom: 18px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .dash-warn-title {
@@ -53,6 +55,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 16px;
+    min-width: 0;
   }
 
   .dash-kpi-card {
@@ -61,6 +64,8 @@
     border-radius: 18px;
     padding: 18px 20px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    min-width: 0;
+    max-width: 100%;
   }
 
   .dash-kpi-card.is-primary {
@@ -86,6 +91,7 @@
     line-height: 1.2;
     color: #0F172A;
     margin-bottom: 8px;
+    overflow-wrap: anywhere;
   }
 
   .dash-kpi-card.is-primary .dash-kpi-num {
@@ -106,6 +112,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 20px;
+    min-width: 0;
   }
 
   .dash-shortcut-card {
@@ -121,6 +128,7 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     min-width: 0;
+    max-width: 100%;
   }
 
   .dash-shortcut-card:hover {
@@ -160,6 +168,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     align-items: start;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .dash-panel-card {
@@ -168,12 +178,15 @@
     border-radius: 20px;
     padding: 20px 22px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    min-width: 0;
+    max-width: 100%;
   }
 
   .dash-panel-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 14px;
   }
@@ -186,6 +199,7 @@
     font-size: 14.5px;
     font-weight: 800;
     color: #0F172A;
+    line-height: 1.35;
   }
 
   .dash-badge-soft-green {
@@ -219,12 +233,17 @@
   }
 
   .dash-tbl-wrap {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .dash-table {
     width: 100%;
+    min-width: 440px;
     border-collapse: collapse;
     font-size: 12.5px;
   }
@@ -242,6 +261,7 @@
   .dash-table th:last-child,
   .dash-table td:last-child {
     text-align: right;
+    white-space: nowrap;
   }
 
   .dash-table td {
@@ -279,10 +299,28 @@
     .dash-kpi-grid,
     .dash-shortcut-grid {
       grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .dash-kpi-card,
+    .dash-panel-card {
+      padding: 16px 14px;
+      border-radius: 16px;
+    }
+    .dash-kpi-num {
+      font-size: 21px;
     }
     .dash-warn-banner {
       flex-direction: column;
       align-items: flex-start;
+      padding: 14px;
+    }
+    .dash-table {
+      min-width: 420px;
+      font-size: 12px;
+    }
+    .dash-table th,
+    .dash-table td {
+      padding: 9px 6px;
     }
   }
 </style>
@@ -311,7 +349,9 @@
         . ($bulanIndo[(int) $nowWib->format('n')] ?? $nowWib->format('M'))
         . ' '
         . $nowWib->format('Y')
-        . ' • 08.00–23.00 WIB';
+        . ' • '
+        . $nowWib->format('H.i')
+        . ' WIB';
 
     $menipis = collect($stokMenipis ?? []);
     $ringkasanMenipis = $menipis->map(fn($m) => $m['nama_obat'] . ' (' . $m['stok_tersedia'] . ' ' . $m['satuan'] . ')')->implode(', ');
@@ -477,7 +517,7 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($menipis as $m)
+            @forelse($menipis as $m)
               @php $st = \App\Services\ApotekDataStore::statusStok($m); @endphp
               <tr>
                 <td>
@@ -493,7 +533,13 @@
                 @endif
                 <td><span class="pill {{ $st['cls'] }}">{!! $st['icon'] !!} {{ $st['label'] }}</span></td>
               </tr>
-            @endforeach
+            @empty
+              <tr>
+                <td colspan="4" style="text-align:center; color:#94A3B8; padding:20px 8px;">
+                  Tidak ada obat yang mencapai batas minimum.
+                </td>
+              </tr>
+            @endforelse
           </tbody>
         </table>
       </div>
@@ -529,22 +575,36 @@
           </thead>
           <tbody>
             @if($isOwner)
-              @foreach(array_reverse(array_slice($riwayatJual ?? [], -2)) as $s)
+              @php
+                $jualTerakhir = array_reverse(array_slice($riwayatJual ?? [], -2));
+                $masukTerakhir = array_reverse(array_slice($riwayatMasuk ?? [], -2));
+              @endphp
+              @forelse($jualTerakhir as $s)
                 <tr>
                   <td><span class="dash-badge-soft-green">Penjualan</span></td>
                   <td><strong>{{ $s['no_nota'] }}</strong> <span style="color:#64748B;">({{ $s['nama_pasien'] }})</span></td>
                   <td><strong style="color:#108962;">+ Rp {{ number_format($s['total_bayar'], 0, ',', '.') }}</strong></td>
                 </tr>
-              @endforeach
-              @foreach(array_reverse(array_slice($riwayatMasuk ?? [], -2)) as $m)
+              @empty
+              @endforelse
+              @forelse($masukTerakhir as $m)
                 <tr>
                   <td><span class="dash-badge-soft-blue">Obat Masuk</span></td>
                   <td><strong>{{ $m['no_faktur'] }}</strong> <span style="color:#64748B;">({{ $m['nama_distributor'] }})</span></td>
                   <td><strong>Rp {{ number_format($m['total_nilai_beli'], 0, ',', '.') }}</strong></td>
                 </tr>
-              @endforeach
+              @empty
+              @endforelse
+              @if(empty($jualTerakhir) && empty($masukTerakhir))
+                <tr>
+                  <td colspan="3" style="text-align:center; color:#94A3B8; padding:20px 8px;">
+                    Belum ada aktivitas transaksi.
+                  </td>
+                </tr>
+              @endif
             @else
-              @foreach(array_reverse(array_slice($riwayatJual ?? [], -5)) as $s)
+              @php $jualLastFive = array_reverse(array_slice($riwayatJual ?? [], -5)); @endphp
+              @forelse($jualLastFive as $s)
                 <tr>
                   <td>
                     <strong>{{ $s['no_nota'] }}</strong>
@@ -553,7 +613,13 @@
                   <td>{{ $s['nama_pasien'] }}</td>
                   <td><strong>Rp {{ number_format($s['total_bayar'], 0, ',', '.') }}</strong></td>
                 </tr>
-              @endforeach
+              @empty
+                <tr>
+                  <td colspan="3" style="text-align:center; color:#94A3B8; padding:20px 8px;">
+                    Belum ada transaksi penjualan.
+                  </td>
+                </tr>
+              @endforelse
             @endif
           </tbody>
         </table>
